@@ -1,0 +1,46 @@
+#cloud-config
+# First-boot configuration for the "domainzero-expert-directory" CTF VM
+# (Domain Zero Directory series). Native build -- the second MULTI-HOST
+# box in this VM series. Same design as domainzero-master-twosites'
+# own vm/README.md: both original hosts (`directory`, a real Samba AD
+# DC; `search-intranet`, an internal-only Flask app with the NoSQL
+# injection bug) run directly on this one guest -- `directory`'s own
+# tcp_relay.py is unnecessary and not present here, since
+# search-intranet's port just listens directly instead of needing a
+# relay to reach it at all.
+
+hostname: dz-expert-directory
+manage_etc_hosts: true
+
+users:
+  - name: ctfbuilder
+    gecos: "CTF build/maintenance account (instructor-only, key-based)"
+    groups: [sudo]
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEssVem8q95pvVMQeYQEAsVBAvzOpTf7zpXq/ACq9EEn ctf-instructor-build-key"
+
+chpasswd:
+  expire: false
+
+ssh_pwauth: false
+disable_root: true
+
+package_update: true
+package_upgrade: false
+packages:
+  - samba
+  - samba-dsdb-modules
+  - samba-vfs-modules
+  - winbind
+  - krb5-user
+  - ldap-utils
+  - python3
+  - python3-venv
+  - python3-pip
+  - sudo
+
+runcmd:
+  - [bash, -c, "echo 'cloud-init base config applied' > /var/log/ctf-cloudinit.log"]
